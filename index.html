@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF417 HD Generator - Supriyanto</title>
+    <script src="https://cdn.jsdelivr.net/npm/bwip-js@3.0.4/dist/bwip-js-min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+        }
+        h1 { color: #2c3e50; font-size: 24px; margin-bottom: 10px; }
+        p { color: #7f8c8d; margin-bottom: 25px; }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: none;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+        textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.3s;
+        }
+        button:active { transform: scale(0.98); }
+        
+        .btn-gen { background: #3498db; color: white; }
+        .btn-gen:hover { background: #2980b9; }
+        
+        .btn-dl { background: #27ae60; color: white; }
+        .btn-dl:hover { background: #219150; }
+        
+        #result-area {
+            background: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin-bottom: 25px;
+        }
+        
+        canvas {
+            max-width: 100%;
+            height: auto !important; /* Menjaga ketajaman HD saat ditampilkan */
+        }
+        
+        footer {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+        .copyright { color: #2c3e50; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>PDF417 HD Barcode Generator</h1>
+    <p>Boarding Pass & Ticketing</p>
+    
+    <textarea id="barcodeData" rows="3" placeholder="Masukkan data teks di sini...">M1SUPRIYANTO/MR ABCDEF CGKDPSGA 0402 118Y012K0001 100</textarea>
+    
+    <div class="button-group">
+        <button class="btn-gen" onclick="generateHD()">Buat Barcode</button>
+        <button class="btn-dl" onclick="downloadHD()">Unduh PNG (HD)</button>
+    </div>
+
+    <div id="result-area">
+        <canvas id="canvasBarcode"></canvas>
+    </div>
+
+    <footer>
+        &copy; 2026 <span class="copyright">Supriyanto</span> | Versi Pro
+    </footer>
+</div>
+
+<script>
+    function generateHD() {
+        const content = document.getElementById('barcodeData').value;
+        if(!content.trim()) {
+            alert("Harap masukkan data terlebih dahulu.");
+            return;
+        }
+        
+        try {
+            // Parameter 'scale: 6' memastikan resolusi tinggi untuk kebutuhan cetak profesional
+            bwipjs.toCanvas('canvasBarcode', {
+                bcid: 'pdf417',       // Jenis barcode PDF417
+                text: content,        // Data input
+                scale: 6,             // Skala HD (High Definition)
+                height: 12,           // Aspek rasio tinggi bar
+                includetext: true,    // Menampilkan teks di bawah barcode
+                textxalign: 'center', // Teks berada di tengah
+                textsize: 10,         // Ukuran font teks bawah
+                paddingwidth: 15,     // Margin kiri-kanan
+                paddingheight: 15     // Margin atas-bawah
+            });
+        } catch (err) {
+            console.error(err);
+            alert("Gagal merender barcode. Pastikan data valid.");
+        }
+    }
+
+    function downloadHD() {
+        const canvas = document.getElementById('canvasBarcode');
+        const link = document.createElement('a');
+        
+        // Mengambil data gambar dengan kualitas maksimum
+        const dataURL = canvas.toDataURL('image/png', 1.0);
+        
+        link.download = 'Barcode_PDF417_HD_Supriyanto.png';
+        link.href = dataURL;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Jalankan otomatis saat halaman pertama kali dibuka
+    window.onload = generateHD;
+</script>
+
+</body>
+</html>
